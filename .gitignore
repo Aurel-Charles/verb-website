@@ -1,0 +1,10 @@
+node_modules/
+public/
+resources/_gen/
+hugo_stats.json
+.hugo_build.lock
+.DS_Store
+
+# Fichiers perso (pas pour le dépôt)
+docs/
+_to_delete/

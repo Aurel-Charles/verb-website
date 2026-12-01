@@ -1,0 +1,16 @@
+{{ define "main" }}
+{{ $upcoming := partial "concerts.html" "upcoming" }}
+{{ partial "page-head.html" (dict "kicker" (T "live") "title" .Title "intro" .Params.intro) }}
+<section class="mx-auto max-w-5xl px-6 pb-24">
+  {{ if $upcoming }}
+    <ul class="border-b border-line">
+      {{ range $upcoming }}{{ partial "concert-row.html" (dict "page" .) }}{{ end }}
+    </ul>
+  {{ else }}
+    <p class="border-y border-line py-10 text-muted">{{ T "no_concerts" }}</p>
+  {{ end }}
+  {{ with .GetPage "archives" }}
+    <a href="{{ .RelPermalink }}" class="mt-12 inline-block text-sm text-muted underline decoration-gold underline-offset-4 hover:text-cream">{{ T "see_archives" }} →</a>
+  {{ end }}
+</section>
+{{ end }}

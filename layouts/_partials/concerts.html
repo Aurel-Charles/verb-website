@@ -1,0 +1,22 @@
+{{/*
+  Renvoie les concerts de la langue courante.
+  Paramètre : "upcoming" (à venir, du plus proche au plus lointain) ou "past" (passés, du plus récent au plus ancien).
+  Un concert reste « à venir » jusqu'à la fin de son jour : il bascule en archives au build du lendemain.
+*/}}
+{{ $all := where site.RegularPages "Section" "concerts" }}
+{{ $today := now.Format "2006-01-02" }}
+{{ $res := slice }}
+{{ range $all }}
+  {{ $d := .Date.Format "2006-01-02" }}
+  {{ if eq $ "upcoming" }}
+    {{ if ge $d $today }}{{ $res = $res | append . }}{{ end }}
+  {{ else }}
+    {{ if lt $d $today }}{{ $res = $res | append . }}{{ end }}
+  {{ end }}
+{{ end }}
+{{ if eq . "upcoming" }}
+  {{ $res = sort $res "Date" "asc" }}
+{{ else }}
+  {{ $res = sort $res "Date" "desc" }}
+{{ end }}
+{{ return $res }}

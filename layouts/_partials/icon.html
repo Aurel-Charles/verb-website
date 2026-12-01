@@ -1,0 +1,29 @@
+{{/*
+  Icône SVG insérée directement dans la page (aucun appel extérieur).
+  Elle prend la couleur du texte (currentColor).
+
+  Paramètres :
+    name   "brands/<nom>" → logos de marques, Simple Icons (simpleicons.org), ex. "brands/spotify"
+           "ui/<nom>"     → icônes d'interface, Lucide (lucide.dev/icons), ex. "ui/mail"
+    class  classes CSS (taille), défaut "h-5 w-5"
+*/}}
+{{ $class := .class | default "h-5 w-5" }}
+{{ with resources.Get (printf "icons/%s.svg" .name) }}
+  {{ $svg := .Content }}
+  {{/* On retire le commentaire de licence et le titre */}}
+  {{ $svg = replaceRE `<!--[\s\S]*?-->` "" $svg }}
+  {{ $svg = replaceRE `<title>[\s\S]*?</title>` "" $svg }}
+  {{/* On ne retouche que la balise <svg> d'ouverture (pas les formes à l'intérieur) */}}
+  {{ $open := index (findRE `<svg[^>]*>` $svg 1) 0 }}
+  {{ $new := replaceRE `\s(class|width|height|role)="[^"]*"` "" $open }}
+  {{ if hasPrefix $.name "brands/" }}
+    {{ $new = replace $new "<svg" (printf `<svg fill="currentColor" class="%s shrink-0" aria-hidden="true" focusable="false"` $class) }}
+  {{ else }}
+    {{ $new = replace $new `stroke-width="2"` `stroke-width="1.5"` }}
+    {{ $new = replace $new "<svg" (printf `<svg class="%s shrink-0" aria-hidden="true" focusable="false"` $class) }}
+  {{ end }}
+  {{ $svg = replace $svg $open $new }}
+  {{ $svg | safeHTML }}
+{{ else }}
+  {{ warnf "Icône introuvable : %s" .name }}
+{{ end }}

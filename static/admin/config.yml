@@ -1,0 +1,163 @@
+# Decap CMS — Verb Trio
+# Backend Decap Turbo (formule gratuite : 1 site, 1 siège).
+# À faire : créer le site dans le tableau de bord Turbo (config path : static/admin/config.yml)
+# puis coller son identifiant ci-dessous.
+backend:
+  name: turbo-github
+  turbo_site_id: "A_REMPLIR"
+  branch: main
+
+# Pour tester en local : `npx decap-server` puis ouvrir http://localhost:1313/admin/
+local_backend: true
+
+locale: fr
+site_url: https://verbtrio.fr
+display_url: https://verbtrio.fr
+media_folder: static/images/uploads
+public_folder: /images/uploads
+
+i18n:
+  structure: multiple_files   # fichier.fr.md + fichier.en.md (convention Hugo)
+  locales: [fr, en]
+  default_locale: fr
+
+collections:
+  # ---------------- Concerts ----------------
+  - name: concerts
+    label: Concerts
+    label_singular: Concert
+    description: "Les concerts passent tout seuls dans les archives le lendemain de la date."
+    folder: content/concerts/dates
+    create: true
+    i18n: true
+    slug: "{{year}}-{{month}}-{{day}}-{{city}}"
+    identifier_field: venue
+    summary: "{{date | date('DD/MM/YYYY')}} · {{city}} · {{venue}}"
+    sortable_fields: [date, city]
+    view_groups:
+      - { label: Année, field: date, pattern: \d{4} }
+    fields:
+      - { label: "Date et heure", name: date, widget: datetime, format: "YYYY-MM-DDTHH:mm:ssZ", date_format: "DD/MM/YYYY", time_format: "HH:mm", i18n: duplicate }
+      - { label: "Lieu", name: venue, widget: string, i18n: duplicate }
+      - { label: "Ville", name: city, widget: string, i18n: duplicate }
+      - { label: "Adresse", name: address, widget: string, required: false, i18n: duplicate }
+      - { label: "Lien billetterie", name: ticket_url, widget: string, required: false, i18n: duplicate }
+      - { label: "Prix", name: price, widget: string, required: false, hint: "ex. 15 € / 12 € réduit, ou Entrée libre", i18n: true }
+      - { label: "Formation", name: lineup, widget: string, required: false, default: "Trio", i18n: true }
+      - label: "Statut"
+        name: status
+        widget: select
+        default: confirmed
+        i18n: duplicate
+        options:
+          - { label: "Confirmé", value: confirmed }
+          - { label: "Complet", value: soldout }
+          - { label: "Annulé", value: cancelled }
+      - { label: "Image", name: image, widget: image, required: false, i18n: duplicate }
+
+  # ---------------- Albums ----------------
+  - name: albums
+    label: Albums
+    label_singular: Album
+    folder: content/musique
+    path: "{{slug}}/index"
+    create: true
+    i18n: true
+    fields:
+      - { label: "Titre", name: title, widget: string, i18n: true }
+      - { label: "Date de sortie", name: date, widget: datetime, time_format: false, format: "YYYY-MM-DD", date_format: "DD/MM/YYYY", i18n: duplicate }
+      - { label: "Pochette", name: cover, widget: image, required: false, i18n: duplicate }
+      - { label: "Single (avant la sortie)", name: single, widget: string, required: false, i18n: duplicate }
+      - { label: "Lien d'achat Bandcamp", name: buy_url, widget: string, required: false, i18n: duplicate }
+      - { label: "Identifiant album Bandcamp", name: bandcamp_id, widget: string, required: false, hint: "Le numéro dans le code d'intégration Bandcamp (album=…)", i18n: duplicate }
+      - { label: "Identifiant album Spotify", name: spotify_id, widget: string, required: false, i18n: duplicate }
+      - label: "Plateformes de streaming"
+        name: streaming
+        widget: object
+        i18n: duplicate
+        fields:
+          - { label: Spotify, name: spotify, widget: string, required: false }
+          - { label: Apple Music, name: apple_music, widget: string, required: false }
+          - { label: Deezer, name: deezer, widget: string, required: false }
+      - { label: "Texte", name: body, widget: markdown, required: false, i18n: true }
+
+  # ---------------- Pages ----------------
+  - name: pages
+    label: Pages
+    i18n: true
+    files:
+      - label: "Accueil"
+        name: home
+        file: content/_index.md
+        i18n: true
+        fields:
+          - { label: "Titre", name: title, widget: hidden, default: "Verb Trio", i18n: duplicate }
+          - { label: "Accroche de l'intro", name: intro_kicker, widget: string, i18n: true }
+          - { label: "Image de l'intro", name: intro_image, widget: image, required: false, i18n: duplicate }
+          - label: "Vidéo live"
+            name: live_video
+            widget: object
+            i18n: true
+            fields:
+              - { label: Titre, name: title, widget: string }
+              - { label: "Identifiant YouTube", name: youtube_id, widget: string, hint: "Les 11 caractères après v= dans l'adresse" }
+              - { label: "Image d'aperçu", name: poster, widget: image, required: false }
+
+      - label: "Le trio"
+        name: trio
+        file: content/le-trio/index.md
+        i18n: true
+        fields:
+          - { label: "Titre", name: title, widget: string, i18n: true }
+          - { label: "Photo du groupe", name: photo, widget: image, required: false, i18n: duplicate }
+          - { label: "Bio courte (accueil)", name: summary_short, widget: text, i18n: true }
+          - { label: "Bio longue", name: body, widget: markdown, i18n: true }
+          - label: "Musiciens"
+            name: members
+            widget: list
+            i18n: true
+            fields:
+              - { label: Nom, name: name, widget: string }
+              - { label: Instrument, name: instrument, widget: string }
+              - { label: Photo, name: photo, widget: image, required: false }
+              - { label: "Petite bio", name: bio, widget: text, required: false }
+              - label: "Liens perso"
+                name: links
+                widget: list
+                required: false
+                fields:
+                  - { label: Libellé, name: label, widget: string }
+                  - { label: Adresse, name: url, widget: string }
+
+      - label: "Médias"
+        name: medias
+        file: content/medias/index.md
+        i18n: true
+        fields:
+          - { label: "Titre", name: title, widget: string, i18n: true }
+          - label: "Vidéos"
+            name: videos
+            widget: list
+            i18n: true
+            fields:
+              - { label: Titre, name: title, widget: string }
+              - { label: "Identifiant YouTube", name: youtube_id, widget: string }
+              - { label: "Image d'aperçu", name: poster, widget: image, required: false }
+          - label: "Photos"
+            name: photos
+            widget: list
+            i18n: true
+            fields:
+              - { label: Image, name: src, widget: image }
+              - { label: "Description (accessibilité)", name: alt, widget: string }
+              - { label: Crédit, name: credit, widget: string, required: false }
+          - label: "Presse & radio"
+            name: press
+            widget: list
+            required: false
+            i18n: true
+            fields:
+              - { label: Titre, name: title, widget: string }
+              - { label: "Média", name: source, widget: string }
+              - { label: Date, name: date, widget: datetime, time_format: false, format: "YYYY-MM-DD", required: false }
+              - { label: Lien, name: url, widget: string }

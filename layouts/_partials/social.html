@@ -1,0 +1,32 @@
+{{/*
+  Liens du pied de page (et de la page Contact), en deux groupes :
+  d'abord la musique, puis les réseaux sociaux, séparés par un trait.
+  Les adresses sont réglées dans hugo.toml, [params.social]. Un lien vide n'est pas affiché.
+*/}}
+{{ $labels := dict "instagram" "Instagram" "facebook" "Facebook" "youtube" "YouTube" "bandcamp" "Bandcamp" "spotify" "Spotify" "apple_music" "Apple Music" "deezer" "Deezer" }}
+{{ $icons := dict "instagram" "instagram" "facebook" "facebook" "youtube" "youtube" "bandcamp" "bandcamp" "spotify" "spotify" "apple_music" "applemusic" "deezer" "deezer" }}
+{{/* Ordre d'affichage dans chaque groupe */}}
+{{ $groups := slice
+  (slice "bandcamp" "spotify" "apple_music" "deezer")
+  (slice "instagram" "facebook" "youtube")
+}}
+<div class="flex flex-wrap items-center gap-5">
+  {{ range $i, $group := $groups }}
+    {{ $links := slice }}
+    {{ range $group }}{{ with index site.Params.social . }}{{ $links = $links | append true }}{{ end }}{{ end }}
+    {{ if $links }}
+      {{ if $i }}<span class="h-5 w-px bg-line" aria-hidden="true"></span>{{ end }}
+      <ul class="flex items-center gap-5">
+        {{ range $key := $group }}
+          {{ with index site.Params.social $key }}
+            <li>
+              <a href="{{ . }}" class="block text-muted transition-colors hover:text-gold" rel="me noopener" target="_blank" aria-label="{{ index $labels $key }}" title="{{ index $labels $key }}">
+                {{ partial "icon.html" (dict "name" (printf "brands/%s" (index $icons $key))) }}
+              </a>
+            </li>
+          {{ end }}
+        {{ end }}
+      </ul>
+    {{ end }}
+  {{ end }}
+</div>

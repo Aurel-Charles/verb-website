@@ -1,0 +1,48 @@
+{{/*
+  Image responsive : Hugo la convertit en WebP et en génère plusieurs tailles au build.
+  Si l'image manque, affiche un espace réservé.
+
+  Paramètres :
+    src    chemin de l'image, ex. "/images/uploads/photo.jpg" (fichier dans static/images/uploads/)
+    alt    texte alternatif
+    class  classes CSS
+    sizes  largeur affichée, pour que le navigateur choisisse la bonne taille (défaut : "100vw")
+    eager  true pour l'image visible dès l'ouverture de la page (intro) : chargée en priorité
+*/}}
+{{ $class := .class | default "" }}
+{{ $sizes := .sizes | default "100vw" }}
+{{ $eager := .eager | default false }}
+{{ $alt := .alt | default "" }}
+{{ with .src }}
+  {{ $res := "" }}
+  {{ if not (strings.HasPrefix . "http") }}
+    {{ $res = resources.Get (strings.TrimPrefix "/" .) }}
+  {{ end }}
+  {{ if and $res (in (slice "jpeg" "png" "webp" "tiff" "bmp") $res.MediaType.SubType) }}
+    {{/* Tailles générées (jamais plus grandes que l'original) */}}
+    {{ $set := slice }}
+    {{ $largest := "" }}
+    {{ range slice 480 800 1200 1600 2000 2560 }}
+      {{ if le . $res.Width }}
+        {{ $img := $res.Resize (printf "%dx webp" .) }}
+        {{ $set = $set | append (printf "%s %dw" $img.RelPermalink .) }}
+        {{ $largest = $img }}
+      {{ end }}
+    {{ end }}
+    {{ if not $largest }}
+      {{ $largest = $res.Resize (printf "%dx webp" $res.Width) }}
+      {{ $set = slice (printf "%s %dw" $largest.RelPermalink $res.Width) }}
+    {{ end }}
+    <img src="{{ $largest.RelPermalink }}" srcset="{{ delimit $set ", " }}" sizes="{{ $sizes }}"
+      width="{{ $largest.Width }}" height="{{ $largest.Height }}" alt="{{ $alt }}"
+      class="{{ $class }} object-cover" decoding="async"
+      {{ if $eager }}loading="eager" fetchpriority="high"{{ else }}loading="lazy"{{ end }}>
+  {{ else }}
+    {{/* Image externe, SVG ou GIF : affichée telle quelle */}}
+    <img src="{{ . | relURL }}" alt="{{ $alt }}" class="{{ $class }} object-cover" decoding="async" loading="{{ cond $eager "eager" "lazy" }}">
+  {{ end }}
+{{ else }}
+  <div class="{{ $class }} flex items-center justify-center bg-gradient-to-br from-[#1a1a1a] to-[#0e0e0e] border border-line" role="img" aria-label="{{ $alt }}">
+    <span class="font-serif text-2xl italic text-muted/50">{{ $alt | default "Verb" }}</span>
+  </div>
+{{ end }}

@@ -1,0 +1,15 @@
+{{ define "main" }}
+{{ $past := partial "concerts.html" "past" }}
+{{ partial "page-head.html" (dict "kicker" (T "archives") "title" .Title) }}
+<section class="mx-auto max-w-5xl px-6 pb-24">
+  {{ range $past.GroupByDate "2006" }}
+    <h2 class="mt-12 font-serif text-4xl text-gold first:mt-0">{{ .Key }}</h2>
+    <ul class="mt-4 border-b border-line">
+      {{ range .Pages }}{{ partial "concert-row.html" (dict "page" . "past" true "compact" true) }}{{ end }}
+    </ul>
+  {{ end }}
+  {{ with .Parent }}
+    <a href="{{ .RelPermalink }}" class="mt-12 inline-block text-sm text-muted underline decoration-gold underline-offset-4 hover:text-cream">← {{ T "back_to_concerts" }}</a>
+  {{ end }}
+</section>
+{{ end }}

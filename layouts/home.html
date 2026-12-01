@@ -1,0 +1,119 @@
+{{ define "main" }}
+{{ $album := index (sort (where site.RegularPages "Section" "musique") "Date" "desc") 0 }}
+{{ $upcoming := partial "concerts.html" "upcoming" }}
+{{ $p := .Params }}
+
+<div data-sections>
+  <div>
+
+    {{/* ---------- 1. Intro ---------- */}}
+    <section class="home-section relative flex items-end overflow-hidden" data-section aria-label="Verb">
+      <div class="absolute inset-0">
+        <div class="intro-bg absolute inset-0">
+          {{ partial "img.html" (dict "src" $p.intro_image "alt" "" "class" "h-full w-full" "sizes" "100vw" "eager" true) }}
+        </div>
+        <div class="absolute inset-0 bg-gradient-to-t from-ink via-ink/40 to-ink/10"></div>
+        {{/* Dégradé en haut : garde le menu lisible sur une photo claire */}}
+        <div class="absolute inset-x-0 top-0 h-40 bg-gradient-to-b from-ink/70 to-transparent"></div>
+      </div>
+      <div class="relative mx-auto w-full max-w-7xl px-6 pb-16 md:pb-24">
+        <p class="eyebrow">{{ $p.intro_kicker }}</p>
+        <h1 class="mt-4 font-serif text-[clamp(6rem,22vw,18rem)] leading-[0.8]">Verb</h1>
+      </div>
+    </section>
+
+    {{/* ---------- 2. Album ---------- */}}
+    {{ with $album }}
+    {{ $released := le (.Date.Format "2006-01-02") (now.Format "2006-01-02") }}
+    <section class="home-section flex items-center" data-section aria-labelledby="s-album">
+      <div class="mx-auto grid w-full max-w-7xl items-center gap-10 px-6 pt-20 md:grid-cols-2 md:gap-16">
+        <div>{{ partial "img.html" (dict "src" .Params.cover "alt" .Title "class" "aspect-square w-full max-w-[min(70vh,100%)]" "sizes" "(min-width: 768px) 50vw, 100vw") }}</div>
+        <div>
+          <p class="eyebrow">{{ T "new_album" }}</p>
+          <h2 id="s-album" class="mt-4 font-serif text-6xl md:text-8xl leading-none">{{ .Title }}</h2>
+          <p class="mt-6 text-lg text-muted">
+            {{ if $released }}{{ T "out_now" }}{{ else }}{{ T "release_on" }} {{ .Date | time.Format ":date_long" }}{{ end }}
+          </p>
+          {{ with .Params.single }}<p class="mt-2 text-muted">Single : <span class="text-cream italic font-serif text-xl">{{ . }}</span></p>{{ end }}
+          <div class="mt-10 flex flex-wrap gap-4">
+            <a href="{{ .Parent.RelPermalink }}#{{ .File.ContentBaseName }}" class="btn btn-solid">{{ T "listen" }}</a>
+            {{ with .Params.buy_url }}<a href="{{ . }}" class="btn btn-outline" target="_blank" rel="noopener">{{ if $released }}{{ T "buy" }}{{ else }}{{ T "preorder" }}{{ end }}</a>{{ end }}
+          </div>
+        </div>
+      </div>
+    </section>
+    {{ end }}
+
+    {{/* ---------- 3. Concerts ---------- */}}
+    <section class="home-section flex items-center" data-section aria-labelledby="s-concerts">
+      <div class="mx-auto w-full max-w-5xl px-6 pt-20">
+        <p class="eyebrow">{{ T "live" }}</p>
+        <h2 id="s-concerts" class="mt-4 font-serif text-6xl md:text-7xl">{{ T "upcoming_concerts" }}</h2>
+        {{ if $upcoming }}
+          <ul class="mt-10 border-b border-line">
+            {{ range first 4 $upcoming }}{{ partial "concert-row.html" (dict "page" . "compact" true) }}{{ end }}
+          </ul>
+        {{ else }}
+          <p class="mt-10 text-muted">{{ T "no_concerts" }}</p>
+        {{ end }}
+        {{ with site.GetPage "/concerts" }}<a href="{{ .RelPermalink }}" class="btn btn-outline mt-10">{{ T "all_dates" }}</a>{{ end }}
+      </div>
+    </section>
+
+    {{/* ---------- 4. Live (vidéo) ---------- */}}
+    {{ with $p.live_video }}
+    <section class="home-section flex items-center" data-section aria-labelledby="s-live">
+      <div class="mx-auto w-full max-w-5xl px-6 pt-20">
+        <h2 id="s-live" class="font-serif text-5xl md:text-6xl">{{ .title }}</h2>
+        <div class="mt-8">{{ partial "embed.html" (dict "provider" "youtube" "id" .youtube_id "title" .title "poster" .poster) }}</div>
+      </div>
+    </section>
+    {{ end }}
+
+    {{/* ---------- 5. Le trio ---------- */}}
+    {{ with site.GetPage "/le-trio" }}
+    <section class="home-section flex items-center" data-section aria-labelledby="s-trio">
+      <div class="mx-auto grid w-full max-w-7xl items-center gap-10 px-6 pt-20 md:grid-cols-[1.2fr_1fr] md:gap-16">
+        <div>{{ partial "img.html" (dict "src" .Params.photo "alt" .Title "class" "aspect-[4/3] w-full" "sizes" "(min-width: 768px) 55vw, 100vw") }}</div>
+        <div>
+          <p class="eyebrow">{{ .Title }}</p>
+          <p class="mt-6 font-serif text-3xl leading-snug md:text-4xl">{{ .Params.summary_short }}</p>
+          <a href="{{ .RelPermalink }}" class="btn btn-outline mt-10">{{ T "learn_more" }}</a>
+        </div>
+      </div>
+    </section>
+    {{ end }}
+
+    {{/* ---------- 6. Écouter ---------- */}}
+    {{ with $album }}
+    <section class="home-section flex items-center" data-section aria-labelledby="s-listen">
+      <div class="mx-auto grid w-full max-w-6xl items-center gap-10 px-6 pt-20 md:grid-cols-2">
+        <div>
+          <h2 id="s-listen" class="font-serif text-6xl md:text-7xl">{{ T "listen" }}</h2>
+          <p class="mt-6 text-muted">{{ T "on_platforms" }}</p>
+          <div class="mt-4">{{ partial "album-links.html" . }}</div>
+        </div>
+        <div>
+          {{ with .Params.bandcamp_id }}{{ partial "embed.html" (dict "provider" "bandcamp" "id" . "title" $album.Title) }}
+          {{ else }}{{ with .Params.spotify_id }}{{ partial "embed.html" (dict "provider" "spotify" "id" . "title" $album.Title) }}{{ end }}{{ end }}
+        </div>
+      </div>
+    </section>
+    {{ end }}
+
+    {{/* ---------- 7. Booking + pied de page ---------- */}}
+    <section class="home-section flex flex-col" data-section aria-labelledby="s-book">
+      <div class="mx-auto flex w-full max-w-5xl flex-1 flex-col justify-center px-6 pt-20 text-center">
+        <h2 id="s-book" class="font-serif text-6xl md:text-8xl">{{ T "book_title" }}</h2>
+        <p class="mx-auto mt-6 max-w-xl text-lg text-muted">{{ T "book_text" }}</p>
+        {{ with site.GetPage "/contact" }}<div class="mt-10"><a href="{{ .RelPermalink }}" class="btn btn-solid">{{ T "contact_us" }}</a></div>{{ end }}
+      </div>
+      <div>{{ partial "footer.html" . }}</div>
+    </section>
+
+  </div>
+
+  {{/* Repère de section (points affichés par le JS) */}}
+  <nav class="section-dots fixed right-5 top-1/2 z-40 hidden -translate-y-1/2 flex-col gap-3" aria-label="{{ T "section_nav" }}"></nav>
+</div>
+{{ end }}

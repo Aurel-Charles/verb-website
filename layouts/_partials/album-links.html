@@ -1,0 +1,18 @@
+{{/* Liens d'écoute d'un album (champ streaming), avec l'icône de chaque plateforme. Paramètre : la page album */}}
+{{ $labels := dict "spotify" "Spotify" "apple_music" "Apple Music" "deezer" "Deezer" "qobuz" "Qobuz" "youtube_music" "YouTube Music" "tidal" "Tidal" }}
+{{/* Nom de l'icône Simple Icons ; une plateforme absente de la liste prend une note de musique (Lucide) */}}
+{{ $icons := dict "spotify" "brands/spotify" "apple_music" "brands/applemusic" "deezer" "brands/deezer" "youtube_music" "brands/youtubemusic" "tidal" "brands/tidal" }}
+{{ with .Params.streaming }}
+<ul class="flex flex-wrap gap-x-6 gap-y-3 text-sm">
+  {{ range $k, $v := . }}
+    {{ with $v }}
+      <li>
+        <a href="{{ . }}" class="inline-flex items-center gap-2 text-muted transition-colors hover:text-gold" target="_blank" rel="noopener">
+          {{ partial "icon.html" (dict "name" (index $icons $k | default "ui/music") "class" "h-4 w-4") }}
+          <span>{{ index $labels $k | default $k }}</span>
+        </a>
+      </li>
+    {{ end }}
+  {{ end }}
+</ul>
+{{ end }}

@@ -1,0 +1,15 @@
+<footer class="border-t border-line">
+  <div class="mx-auto grid max-w-7xl gap-8 px-6 py-12 md:grid-cols-3 md:items-end">
+    <div>
+      <p class="font-serif text-4xl">Verb</p>
+      <p class="mt-2 text-sm text-muted">Jazz trio</p>
+    </div>
+    <div class="space-y-3">
+      {{ partial "social.html" . }}
+      <a href="mailto:{{ site.Params.email }}" class="inline-flex items-center gap-2 text-sm text-cream hover:text-gold">{{ partial "icon.html" (dict "name" "ui/mail" "class" "h-4 w-4") }}{{ site.Params.email }}</a>
+    </div>
+    <div class="text-sm text-muted md:text-right">
+      {{ with site.GetPage "/mentions-legales" }}<a href="{{ .RelPermalink }}" class="hover:text-cream">{{ T "legal" }}</a> · {{ end }}© {{ now.Year }} Verb Trio
+    </div>
+  </div>
+</footer>

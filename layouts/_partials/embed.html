@@ -1,0 +1,32 @@
+{{/*
+  Lecteur intégré chargé au clic (performance + RGPD).
+  Paramètres : provider ("youtube" | "bandcamp" | "spotify"), id, title, kind (spotify : album/track/artist), poster (optionnel)
+*/}}
+{{ $p := .provider }}
+{{ $src := "" }}
+{{ $ratio := "aspect-video" }}
+{{ $name := "" }}
+{{ if eq $p "youtube" }}
+  {{ $src = printf "https://www.youtube-nocookie.com/embed/%s?autoplay=1&rel=0" .id }}
+  {{ $name = "YouTube" }}
+{{ else if eq $p "bandcamp" }}
+  {{ $src = printf "https://bandcamp.com/EmbeddedPlayer/album=%s/size=large/bgcol=0e0e0e/linkcol=c9a96e/tracklist=true/artwork=none/transparent=true/" .id }}
+  {{ $ratio = "h-[472px]" }}
+  {{ $name = "Bandcamp" }}
+{{ else if eq $p "spotify" }}
+  {{ $src = printf "https://open.spotify.com/embed/%s/%s?theme=0" (.kind | default "album") .id }}
+  {{ $ratio = "h-[352px]" }}
+  {{ $name = "Spotify" }}
+{{ end }}
+{{ if $src }}
+<div class="embed relative w-full {{ $ratio }} overflow-hidden border border-line bg-[#141414]" data-embed-src="{{ $src }}" data-embed-title="{{ .title }}">
+  {{ with .poster }}{{ partial "img.html" (dict "src" . "alt" "" "class" "absolute inset-0 h-full w-full opacity-60" "sizes" "(min-width: 768px) 50vw, 100vw") }}{{ end }}
+  <button type="button" class="embed-load absolute inset-0 flex flex-col items-center justify-center gap-3 text-center transition-colors hover:bg-white/5">
+    <span class="flex h-16 w-16 items-center justify-center rounded-full border border-cream/70">
+      <svg viewBox="0 0 24 24" class="ml-1 h-6 w-6 fill-cream" aria-hidden="true"><path d="M8 5v14l11-7z"/></svg>
+    </span>
+    <span class="text-sm">{{ if eq $p "youtube" }}{{ T "play_video" }}{{ else }}{{ T "load_player" }}{{ end }}{{ with .title }} — {{ . }}{{ end }}</span>
+    <span class="text-xs text-muted">{{ T "embed_notice" (dict "provider" $name) }}</span>
+  </button>
+</div>
+{{ end }}

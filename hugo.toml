@@ -1,0 +1,134 @@
+baseURL = "https://verbtrio.fr/"
+title = "Verb Trio"
+defaultContentLanguage = "fr"
+defaultContentLanguageInSubdir = false
+enableRobotsTXT = true
+# Les concerts sont datés dans le futur : il faut les publier quand même
+buildFuture = true
+disableKinds = ["taxonomy", "term", "rss"]
+
+[params]
+  email = "contact@verbtrio.fr"
+  [params.social]
+    instagram = "https://www.instagram.com/verbtrio/"
+    facebook = "https://www.facebook.com/VERBtrio"
+    youtube = "https://www.youtube.com/@verbjazz2786"
+    bandcamp = "https://verbtrio.bandcamp.com"
+    spotify = "https://open.spotify.com/artist/1xzmuaSK12mWg8B3DwRxbn"
+    apple_music = "https://music.apple.com/fr/artist/verb/1731248211"
+
+[languages]
+  [languages.fr]
+    label = "Français"
+    locale = "fr-FR"
+    weight = 1
+    title = "Verb Trio"
+    [languages.fr.params]
+      description = "Verb, trio de jazz. Nouvel album en mai 2027."
+  [languages.en]
+    label = "English"
+    locale = "en-GB"
+    weight = 2
+    title = "Verb Trio"
+    [languages.en.params]
+      description = "Verb, jazz trio. New album out May 2027."
+
+# Menus : pageRef pointe vers la page dans la bonne langue
+[[languages.fr.menus.main]]
+  name = "Le trio"
+  pageRef = "/le-trio"
+  weight = 10
+[[languages.fr.menus.main]]
+  name = "Concerts"
+  pageRef = "/concerts"
+  weight = 20
+[[languages.fr.menus.main]]
+  name = "Musique"
+  pageRef = "/musique"
+  weight = 30
+[[languages.fr.menus.main]]
+  name = "Médias"
+  pageRef = "/medias"
+  weight = 40
+[[languages.fr.menus.main]]
+  name = "Contact"
+  pageRef = "/contact"
+  weight = 50
+
+[[languages.en.menus.main]]
+  name = "The trio"
+  pageRef = "/le-trio"
+  weight = 10
+[[languages.en.menus.main]]
+  name = "Live"
+  pageRef = "/concerts"
+  weight = 20
+[[languages.en.menus.main]]
+  name = "Music"
+  pageRef = "/musique"
+  weight = 30
+[[languages.en.menus.main]]
+  name = "Media"
+  pageRef = "/medias"
+  weight = 40
+[[languages.en.menus.main]]
+  name = "Contact"
+  pageRef = "/contact"
+  weight = 50
+
+# Qualité des images converties (WebP)
+[imaging]
+  resampleFilter = "Lanczos"
+  [imaging.webp]
+    quality = 80
+
+[markup.goldmark.renderer]
+  unsafe = true
+
+# --- Tailwind CSS v4 (pipeline officiel Hugo) ---
+[build]
+  [build.buildStats]
+    enable = true
+  [[build.cachebusters]]
+    source = "assets/notwatching/hugo_stats\\.json"
+    target = "css"
+  [[build.cachebusters]]
+    source = "(postcss|tailwind)\\.config\\.js"
+    target = "css"
+
+[module]
+  [[module.mounts]]
+    source = "assets"
+    target = "assets"
+  [[module.mounts]]
+    disableWatch = true
+    source = "hugo_stats.json"
+    target = "assets/notwatching/hugo_stats.json"
+  [[module.mounts]]
+    source = "static"
+    target = "static"
+  # Les images envoyées (à la main ou par l'admin Decap) sont aussi vues comme des ressources
+  # → Hugo peut les convertir en WebP et les redimensionner au build (voir _partials/img.html)
+  [[module.mounts]]
+    source = "static/images/uploads"
+    target = "assets/images/uploads"
+  # Icônes (insérées dans la page au build, voir _partials/icon.html)
+  [[module.mounts]]
+    source = "node_modules/simple-icons/icons"
+    target = "assets/icons/brands"
+  [[module.mounts]]
+    source = "node_modules/lucide-static/icons"
+    target = "assets/icons/ui"
+  # Polices auto-hébergées (pas d'appel à Google Fonts → RGPD)
+  [[module.mounts]]
+    source = "node_modules/@fontsource/instrument-serif/files"
+    target = "static/fonts/instrument-serif"
+    files = ["instrument-serif-latin-400-*.woff2"]
+  [[module.mounts]]
+    source = "node_modules/@fontsource-variable/inter/files"
+    target = "static/fonts/inter"
+    files = ["inter-latin-wght-normal.woff2"]
+
+# Autorise Hugo à lancer le CLI Tailwind
+[security.exec]
+  allow = ['^(dart-)?sass$', '^go$', '^git$', '^node$', '^postcss$', '^tailwindcss$']

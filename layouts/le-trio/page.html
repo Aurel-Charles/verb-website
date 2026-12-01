@@ -1,0 +1,25 @@
+{{ define "main" }}
+{{ partial "page-head.html" (dict "kicker" "Verb" "title" .Title) }}
+<div class="mx-auto max-w-7xl px-6 pb-24">
+  {{ partial "img.html" (dict "src" .Params.photo "alt" .Title "class" "aspect-[16/9] w-full" "sizes" "(min-width: 1280px) 1232px, 100vw") }}
+  <div class="prose-verb mt-16">{{ .Content }}</div>
+
+  {{ with .Params.members }}
+  <section class="mt-24 grid gap-16 md:grid-cols-3 md:gap-10" aria-label="Musiciens">
+    {{ range . }}
+      <article>
+        {{ partial "img.html" (dict "src" .photo "alt" .name "class" "aspect-[3/4] w-full" "sizes" "(min-width: 768px) 33vw, 100vw") }}
+        <h2 class="mt-6 font-serif text-4xl">{{ .name }}</h2>
+        <p class="eyebrow mt-2">{{ .instrument }}</p>
+        {{ with .bio }}<p class="mt-4 leading-relaxed text-muted">{{ . }}</p>{{ end }}
+        {{ with .links }}
+          <ul class="mt-4 flex flex-wrap gap-x-5 gap-y-1 text-sm">
+            {{ range . }}<li><a href="{{ .url }}" class="text-cream underline decoration-line underline-offset-4 hover:decoration-gold" target="_blank" rel="noopener">{{ .label }}</a></li>{{ end }}
+          </ul>
+        {{ end }}
+      </article>
+    {{ end }}
+  </section>
+  {{ end }}
+</div>
+{{ end }}

@@ -1,0 +1,6 @@
+{{/* En-tête de page intérieure. Paramètres : kicker, title, intro */}}
+<header class="mx-auto max-w-7xl px-6 pb-12 pt-40 md:pb-16">
+  {{ with .kicker }}<p class="eyebrow">{{ . }}</p>{{ end }}
+  <h1 class="page-title mt-4">{{ .title }}</h1>
+  {{ with .intro }}<p class="mt-8 max-w-2xl text-lg text-muted">{{ . }}</p>{{ end }}
+</header>

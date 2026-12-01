@@ -1,0 +1,16 @@
+{{/* Lien vers la même page dans l'autre langue (ou l'accueil si pas de traduction) */}}
+{{ $page := . }}
+<ul class="flex items-center gap-1 text-xs tracking-[0.2em]">
+  {{ range site.Home.AllTranslations }}
+    {{ $lang := .Language.Lang }}
+    {{ $target := . }}
+    {{ range $page.AllTranslations }}{{ if eq .Language.Lang $lang }}{{ $target = . }}{{ end }}{{ end }}
+    <li>
+      {{ if eq $lang $page.Language.Lang }}
+        <span class="px-1 text-cream" aria-current="true">{{ upper $lang }}</span>
+      {{ else }}
+        <a class="px-1 text-muted hover:text-gold" href="{{ $target.RelPermalink }}" hreflang="{{ $lang }}" lang="{{ $lang }}">{{ upper $lang }}</a>
+      {{ end }}
+    </li>
+  {{ end }}
+</ul>
