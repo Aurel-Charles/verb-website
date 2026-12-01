@@ -9,6 +9,9 @@ disableKinds = ["taxonomy", "term", "rss"]
 
 [params]
   email = "contact@verbtrio.fr"
+  # Site en préparation : pages cachées aux moteurs de recherche (balise noindex dans chaque page).
+  # Passer à false le jour de la mise en ligne sur verbtrio.fr.
+  noindex = true
   [params.social]
     instagram = "https://www.instagram.com/verbtrio/"
     facebook = "https://www.facebook.com/VERBtrio"
@@ -26,6 +29,9 @@ disableKinds = ["taxonomy", "term", "rss"]
     [languages.fr.params]
       description = "Verb, trio de jazz. Nouvel album en mai 2027."
   [languages.en]
+    # Version anglaise : true = site en français seulement ; false = français + anglais
+    # (les contenus anglais restent dans les fichiers .en.md, ils ne sont simplement pas publiés)
+    disabled = true
     label = "English"
     locale = "en-GB"
     weight = 2

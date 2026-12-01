@@ -11,6 +11,8 @@ npm run dev          # http://localhost:1313
 
 Admin en local : dans un 2e terminal `npm run cms`, puis http://localhost:1313/admin/
 
+En local, la version anglaise est toujours visible (http://localhost:1313/en/), même quand elle est masquée en ligne : voir `config/development/hugo.toml`. Pour l'afficher ou la masquer en ligne : `disabled` dans la section `[languages.en]` de `hugo.toml`.
+
 ## Où sont les choses
 
 | Quoi | Fichier |

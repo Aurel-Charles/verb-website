@@ -1,0 +1,7 @@
+# Réglages valables seulement en local (npm run dev / hugo server).
+# Le build de production (Netlify, npm run build) ne lit pas ce fichier.
+
+# Version anglaise visible en local, pour pouvoir y travailler,
+# même si elle est masquée en ligne ([languages.en] disabled = true dans hugo.toml).
+[languages.en]
+  disabled = false

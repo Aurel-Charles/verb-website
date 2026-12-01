@@ -18,7 +18,9 @@ public_folder: /images/uploads
 
 i18n:
   structure: multiple_files   # fichier.fr.md + fichier.en.md (convention Hugo)
-  locales: [fr, en]
+  # Version anglaise désactivée pour l'instant (hugo.toml : [languages.en] disabled = true).
+  # Pour la réactiver dans l'admin : locales: [fr, en]
+  locales: [fr]
   default_locale: fr
 
 collections:

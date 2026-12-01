@@ -10,8 +10,10 @@
           <li><a href="{{ .URL }}" class="{{ if $active }}text-gold{{ else }}text-muted hover:text-cream{{ end }} transition-colors" {{ if $active }}aria-current="page"{{ end }}>{{ .Name }}</a></li>
         {{ end }}
       </ul>
-      <span class="h-4 w-px bg-line"></span>
-      {{ partial "lang-switch.html" . }}
+      {{ if gt (len site.Home.AllTranslations) 1 }}
+        <span class="h-4 w-px bg-line"></span>
+        {{ partial "lang-switch.html" . }}
+      {{ end }}
     </nav>
 
     {{/* Menu mobile sans JS : icône ☰ / ✕, panneau plein écran */}}

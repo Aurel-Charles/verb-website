@@ -1,7 +1,7 @@
 ---
-title: "Voyage"
+title: "Nouvel Album"
 date: 2027-05-15          
-cover: ""
+cover: "/images/uploads/voyage.jpg"
 single: ""                
 buy_url: ""               
 bandcamp_id: ""           

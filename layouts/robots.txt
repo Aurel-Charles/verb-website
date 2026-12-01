@@ -1,0 +1,7 @@
+{{- /*
+  robots.txt : on ne bloque que l'admin.
+  Pendant la préparation, c'est la balise <meta name="robots" content="noindex"> (params.noindex dans hugo.toml)
+  qui empêche l'indexation : Google doit pouvoir visiter les pages pour la voir.
+*/ -}}
+User-agent: *
+Disallow: /admin/

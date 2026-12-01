@@ -1,5 +1,7 @@
-{{/* Lien vers la même page dans l'autre langue (ou l'accueil si pas de traduction) */}}
+{{/* Lien vers la même page dans l'autre langue (ou l'accueil si pas de traduction).
+     Rien n'est affiché si le site n'a qu'une langue (voir [languages.en] disabled dans hugo.toml). */}}
 {{ $page := . }}
+{{ if gt (len site.Home.AllTranslations) 1 }}
 <ul class="flex items-center gap-1 text-xs tracking-[0.2em]">
   {{ range site.Home.AllTranslations }}
     {{ $lang := .Language.Lang }}
@@ -14,3 +16,4 @@
     </li>
   {{ end }}
 </ul>
+{{ end }}
